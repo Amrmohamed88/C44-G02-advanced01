@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Demo.example_2
 {
-    internal class Employee
+    internal class Employee :IEquatable <Employee> , IComparable<Employee>
     {
         public Employee(int id, string? name, decimal salary)
         {
@@ -46,12 +46,36 @@ namespace Demo.example_2
 
         public override bool Equals(object? obj)
         {
-            Employee? employee = (Employee?)obj;   // explict casting 
-                                                   // unsafe and may be throw exception runtime
+            #region using way unsafe explicit casting 
+            //Employee? employee = (Employee?)obj;   // explict casting 
+            //                                       // unsafe and may be throw exception runtime
+            //if (employee is not null)
+            //    return employee.Id == Id && employee.Name == Name && employee.Salary == Salary;
+            //else
+            //    return false; 
+            #endregion
+            #region is operator 
+            // using is operator 
+            //if (obj is Employee employee)
+            //{
+            //    return Id == employee.Id && Name == employee.Name && Salary == employee.Salary;
+            //}
+            //else
+            //{
+            //    return false;
+            //} 
+            #endregion
+            #region as operator 
+            Employee? employee = obj as Employee;
             if (employee is not null)
-                return employee.Id == Id && employee.Name == Name && employee.Salary == Salary;
+            {
+                return Id == employee.Id && Name == employee.Name && Salary == employee.Salary;
+            }
             else
+            {
                 return false;
+            } 
+            #endregion
         }
 
 
@@ -59,6 +83,29 @@ namespace Demo.example_2
         {
             return HashCode.Combine(Id, Name, Salary);
         }
+
+
+
+
+
+        #region IEquatable
+        public bool Equals(Employee? employee)
+        {
+            if (employee is not null)
+                return employee.Id == Id && employee.Name == Name && employee.Salary == Salary;
+
+            else
+                return false;
+        }
+
+        public int CompareTo(Employee? employee)
+        {
+            if (employee is null)
+                return -1;
+            else
+                return this.Salary.CompareTo(employee.Salary);
+        }
+        #endregion
 
         #endregion
 
